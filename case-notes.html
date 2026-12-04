@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ledger and bank reconciliation · Case notes</title><link rel="stylesheet" href="site.css"><style>.notes{max-width:800px;padding:2rem 0 3rem}.notes h1{font-size:clamp(2.5rem,5vw,4rem)}.notes h2{font-size:1.8rem;margin:2rem 0 .8rem}.notes p,.notes table{margin:.9rem 0}.notes img{display:block;width:100%;height:auto}.notes pre{overflow:auto;padding:1rem;background:var(--wash)}.notes table td,.notes table th{text-align:left}.notes th{overflow-wrap:anywhere}</style></head><body><main class="wrap notes"><a class="back" href="index.html#projects">← Selected projects</a><h1>Ledger and bank reconciliation</h1>
+<p>A reference-level close review for a fictional MXN ledger and bank export. A reviewer can locate a missing or repeated transaction, see the signed difference and download the complete results. The inputs are synthetic. Codex prepared the first implementation as a portfolio exercise.</p>
+<p><strong>Result.</strong> The ledger totals MXN 13,588.75 and the bank totals MXN 13,668.75. The net gap of −80.00 conceals MXN 2,420.00 in absolute differences. Of 21 distinct references, six need review. <a href="dashboard.html">Open the dashboard</a> or <a href="reconciliation.csv">inspect the results</a>.</p>
+<p><img src="reconciliation-preview.png" alt="Reconciliation report showing six references to review, a net difference of minus 80 MXN and absolute differences of 2,420 MXN."></p>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Finding</th>
+<th align="right">Ledger minus bank (MXN)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R-1017</td>
+<td>Ledger only</td>
+<td align="right">−1,250.00</td>
+</tr>
+<tr>
+<td>R-1019</td>
+<td>Repeated on the ledger</td>
+<td align="right">+650.00</td>
+</tr>
+<tr>
+<td>R-1020</td>
+<td>Repeated on the bank extract</td>
+<td align="right">+200.00</td>
+</tr>
+<tr>
+<td>R-1018</td>
+<td>Bank only</td>
+<td align="right">+180.00</td>
+</tr>
+<tr>
+<td>R-1016</td>
+<td>Amount mismatch</td>
+<td align="right">+140.00</td>
+</tr>
+<tr>
+<td>R-1021</td>
+<td>Two ledger rows sum to the bank amount</td>
+<td align="right">0.00</td>
+</tr>
+</tbody></table>
+<p>Start with R-1017 and check its supporting record and posting date. A transaction near a cutoff can appear on only one side. For repeated references, verify whether the postings represent a legitimate split or an accidental duplicate before making a correction.</p>
+<h2>Reproduce the report</h2>
+<p>Open <code>dashboard.html</code> locally for the interactive review, including filtering and the embedded CSV download. A code-hosting site that displays the HTML source may require downloading the file first. To rebuild the output in this directory, run with Python 3.9 or later (standard library only).</p>
+<pre><code class="language-sh">python3 run.py
+python3 -m unittest -v test_reconciliation
+</code></pre>
+<p>On Windows, use <code>py -3</code> instead of <code>python3</code>. To keep the bundled sample report and run against a new pair of comparable MXN extracts, supply the paths explicitly.</p>
+<pre><code class="language-sh">python3 run.py --ledger another_ledger.csv --bank another_bank.csv --output-dir updated_report
+</code></pre>
+<p>The output folder contains <code>dashboard.html</code> and <code>reconciliation.csv</code>. Open the HTML directly in a browser. The two input files must describe the same period and use the same reference conventions. The importer reads UTF-8 CSV, validates each record, and reports the first invalid row. Incoming amounts are positive and outgoing amounts negative. The amount columns in the published result use decimal pesos.</p>
+<table>
+<thead>
+<tr>
+<th>Input field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>reference</code></td>
+<td>Case-sensitive identifier. The intended grain is one record per reference on each side.</td>
+</tr>
+<tr>
+<td><code>posted_on</code></td>
+<td>Posting date in YYYY-MM-DD format. The report displays the range present in the input extracts.</td>
+</tr>
+<tr>
+<td><code>amount_mxn</code></td>
+<td>Signed MXN with a decimal point and at most two fractional digits.</td>
+</tr>
+</tbody></table>
+<h2>Reconciliation and checks</h2>
+<p><a href="reconcile.sql">SQL</a> groups the ledger and bank separately, forms the union of reference keys and joins the aggregates. Each key appears once. This prevents duplicated amounts when a key repeats on both sides. A repeated reference takes precedence over missing-side and amount checks. Source row counts in the output preserve the underlying conditions. Missing-side subtotals contribute zero to the signed difference. References that agree with exactly one row on each side are marked as matched.</p>
+<p>Arithmetic uses integer centavos until export. The <a href="test_reconciliation.py">seven automated checks</a> independently aggregate source rows in Python, compare the two source totals to the report, and verify the exact six expected exceptions. They also cover repeated keys on both sides, input validation, empty inputs and the dashboard download. A mutation changes only the bank amount for R-1016. The corrected result has five exceptions and a net gap of −220.00 MXN.</p>
+<p>This exact-reference method does not infer matches across different IDs, currencies or periods. A balanced duplicate such as R-1021 still needs source documentation. The demonstration measures outcomes on sample data and includes no estimates of savings or adoption in a real organization.</p>
+<h2>Rebuild the review in Power BI Desktop</h2>
+<p>The included report runs in a browser. The following is the setup for a separate Power BI implementation on Windows. Import <code>reconciliation.csv</code> via <strong>Get data → Text/CSV</strong> and rename the table <code>Reconciliation</code>. In Power Query, set the three MXN columns to Fixed decimal number, the two row counts to Whole number and the remaining fields to Text. If the locale uses commas for decimal fractions, specify a locale that reads a decimal point. <a href="https://learn.microsoft.com/en-us/power-query/connectors/text-csv">CSV connector</a></p>
+<p>Create these three model measures. Use a card per measure and a detail table with reference, status, the two source subtotals and the difference. With all filters cleared, the cards should display <strong>6</strong>, <strong>−80.00</strong> and <strong>2,420.00</strong> respectively. <a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures">Measures in Power BI Desktop</a></p>
+<pre><code class="language-dax">Open References =
+CALCULATE(
+    COUNTROWS(Reconciliation),
+    KEEPFILTERS(Reconciliation[status] &lt;&gt; &quot;Matched&quot;)
+)
+
+Net Difference MXN =
+SUM(Reconciliation[difference_mxn])
+
+Absolute Differences MXN =
+SUMX(Reconciliation, ABS(Reconciliation[difference_mxn]))
+</code></pre>
+
+</main></body></html>

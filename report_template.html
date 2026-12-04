@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger &amp; bank reconciliation</title>
+<style>
+:root{color-scheme:light;--ink:#143d37;--muted:#4d665f;--border:#c8d6ca;--paper:#fafbf7;--rust:#863e25}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Inter","Segoe UI",Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:32px clamp(16px,4vw,52px) 50px}.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:13px;border-bottom:1px solid var(--ink);color:var(--muted);font-size:.85rem}.mast strong{color:var(--ink)}
+h1,h2,p,ul{margin:0}h1,h2{letter-spacing:-.024em;line-height:1.12;font-family:"Baskervville",Georgia,serif;font-weight:500}
+h1{font-size:clamp(2.3rem,5vw,4.1rem);margin:30px 0 8px}h2{font-size:1.85rem;margin-bottom:8px}.lead{color:var(--muted);max-width:72ch}
+.metrics{margin:24px 0;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.metric{padding:18px 20px;background:#eef3ec}.metric + .metric{border-left:1px solid var(--border)}.metric span,.metric small{display:block;color:var(--muted)}.metric small{font-size:.8rem}.metric strong{display:block;font-size:clamp(1.7rem,3vw,2.65rem);line-height:1.24;letter-spacing:-.04em;margin:6px 0;font-variant-numeric:tabular-nums}.metric:first-child{background:#173e37}.metric:first-child *{color:#f5faf2}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:28px}.panel{border-top:2px solid var(--ink);padding-top:15px}.note{font-size:.85rem;color:var(--muted)}.sources{border-collapse:collapse;width:100%;margin:8px 0}.sources td,.sources th{padding:4px 0;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums}.sources td:first-child,.sources th:first-child{text-align:left}
+.breakdown{list-style:none;padding:0;margin:12px 0}.breakdown li{display:grid;grid-template-columns:minmax(130px,1.25fr) 1fr minmax(64px,.55fr);align-items:center;gap:10px;margin-bottom:6px;font-size:.87rem}.breakdown strong{text-align:right;font-variant-numeric:tabular-nums}.spark{height:7px;background:#e0e5da;border-radius:6px}.spark i{display:block;height:100%;background:#528473;border-radius:6px}.breakdown small{color:var(--muted)}
+.queue{margin-top:30px;border-top:2px solid var(--ink);padding-top:18px}.tools{margin:14px 0;display:flex;align-items:center;gap:15px;flex-wrap:wrap}button,a,select{font:inherit}select{border:1px solid var(--border);padding:6px 8px;border-radius:5px;color:var(--ink);background:#fff}a{color:var(--ink);text-underline-offset:3px}label{font-size:.9rem}label select{margin-left:4px}.tools a{margin-left:auto;font-size:.9rem}.scroll{overflow-x:auto}.detail{width:100%;border-collapse:collapse;font-size:.92rem}.detail tr{border-bottom:1px solid var(--border)}.detail th,.detail td{padding:9px 10px;text-align:left}.detail thead{background:#e6ede4}.detail .numeric{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.detail .diff{font-weight:650}.status{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.84rem;white-space:nowrap}.exception{color:#713a20;background:#f6e9dd}.matched{background:#dfece2;color:#234d3c}footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}
+@media(max-width:700px){main{padding-top:18px}.twocol{grid-template-columns:1fr;gap:22px}.metrics{grid-template-columns:1fr}.metric{padding:12px 15px}.metric + .metric{border-left:0;border-top:1px solid var(--border)}.metric strong{margin:2px 0}.mast{align-items:flex-start;flex-wrap:wrap}.tools a{margin-left:0}.detail{min-width:620px}}
+@media print{.tools{display:none}.scroll{overflow:visible}.detail{min-width:0;font-size:8pt}main{max-width:none;padding:0}.metrics,.panel,.detail tr{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="mast"><strong>Finance operations / Synthetic portfolio case</strong><span>Extract dates &nbsp; $period</span></div>
+<h1>Ledger &amp; bank reconciliation</h1>
+<p class="lead">Find transactions that need a second look before closing the books. Both input files are synthetic. All amounts are in Mexican pesos.</p>
+<section class="metrics" aria-label="Reconciliation summary">
+<div class="metric"><span>References to review</span><strong>$exception_count</strong><small>$matched_count of $key_count references matched</small></div>
+<div class="metric"><span>Net difference · MXN</span><strong>$net</strong><small>Ledger total minus bank total</small></div>
+<div class="metric"><span>Absolute differences · MXN</span><strong>$gross</strong><small>Sum of absolute gaps by reference</small></div>
+</section>
+<div class="twocol">
+<section class="panel"><h2>Exceptions by reason</h2><p class="note">Absolute differences in MXN. Counts are in parentheses.</p><ul class="breakdown">$breakdown</ul><p class="note">$zero_note</p></section>
+<section class="panel"><h2>Source totals</h2><table class="sources"><thead><tr><th>Extract</th><th>Rows</th><th>Net amount (MXN)</th></tr></thead><tbody>
+<tr><td>Ledger</td><td>$ledger_count</td><td>$ledger_total</td></tr><tr><td>Bank</td><td>$bank_count</td><td>$bank_total</td></tr></tbody></table>
+<p class="note">Each reference is aggregated on each side before the two extracts are joined. A repeated reference requires review even when the amounts agree.</p></section>
+</div>
+<section class="queue"><h2>Reference review</h2><p>$action</p>
+<div class="tools"><label id="controls" hidden>Show <select id="view"><option value="exception">Exceptions</option><option value="matched">Matched</option><option value="all">All references</option></select></label>
+<span id="row-count" class="note" role="status" aria-live="polite"></span><a href="data:text/csv;charset=utf-8,$csv_uri" download="reconciliation.csv">Download all results (CSV)</a></div>
+<div class="scroll" tabindex="0" aria-label="Scrollable reference details"><table class="detail"><thead><tr><th scope="col">Reference</th><th scope="col">Status</th><th class="numeric" scope="col">Rows (L / B)</th><th class="numeric" scope="col">Ledger</th><th class="numeric" scope="col">Bank</th><th class="numeric" scope="col">Difference</th></tr></thead><tbody id="rows">$queue</tbody></table></div></section>
+<footer>Review flags identify records for investigation. A transaction can appear on just one side because the posting dates differ. The source documents determine the correction.</footer>
+</main>
+<script>
+const view = document.getElementById("view");
+const rows = [...document.querySelectorAll("#rows tr")];
+function updateView(){
+  let visible=0;
+  for(const row of rows){
+    row.hidden=view.value!=="all" && row.dataset.kind!==view.value;
+    if(!row.hidden) visible++;
+  }
+  document.getElementById("row-count").textContent=visible + (visible===1 ? " row shown" : " rows shown");
+}
+document.getElementById("controls").hidden=false;
+view.addEventListener("change", updateView);
+updateView();
+</script>
+</body></html>

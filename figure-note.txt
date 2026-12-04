@@ -1,0 +1,6 @@
+What changed in Monterrey’s morning air during school terms?
+
+We compared air quality at school arrival with air quality later on the same morning. We then asked whether the gap changed between school terms and vacations. Across three years of readings, the ratio for carbon monoxide was about 4.6% higher during school terms. The estimated change ranged from 1.5% to 7.7% in a 95% confidence interval. For the other four pollutants, the intervals included zero. All 15 monitoring stations had a positive carbon monoxide estimate, although individual stations varied in precision. Many other trips follow the school calendar, so the study cannot assign the whole change to school traffic. The result identifies when to look more closely at morning mobility in Monterrey.
+
+Figure: air_estimates.png
+Source: Flores Uribe, Gómez Muñoz and Ruiz Hernández. Research code and aggregate results, release v1.0.1. https://github.com/PatoFloresU/monterrey-school-calendar-air-quality
