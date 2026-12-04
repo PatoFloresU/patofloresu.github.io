@@ -25,7 +25,7 @@ nav .inline{gap:1rem}
 .button{display:inline-block;background:var(--accent);color:white;border-radius:.35rem;padding:.55rem .95rem;text-decoration:none;font-weight:600;font-size:.95rem}
 .button:hover{background:#124d3b}
 .chart{background:var(--wash);border:1px solid #d0ddd1;border-radius:.6rem;padding:clamp(1.15rem,2.5vw,2.1rem)}
-.chart h3{font-size:clamp(1.65rem,2.3vw,2.15rem)}
+.chart h2,.chart h3{font-size:clamp(1.65rem,2.3vw,2.15rem)}
 .chart p{font-size:.92rem;color:var(--muted);margin-top:.5rem}
 .chart img{width:100%;height:auto;display:block;margin:.85rem 0 .3rem}
 .chart figcaption{font-size:.8rem;color:var(--muted);line-height:1.45}
